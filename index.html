@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0">
+  <title>昆明漂亮饭地图 🌸</title>
+  <meta name="description" content="昆明漂亮饭地图 — 大众点评排名 + 网友推荐">
+  <meta name="theme-color" content="#FF6B35">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+
+  <!-- 如果部署在子路径（如 /kmplf），此处决定静态资源的相对路径解析 -->
+  <!-- 部署在根路径时改为 <base href="/"> -->
+  <base href="/kmplf/">
+
+  <link rel="stylesheet" href="https://cdn.bootcdn.net/ajax/libs/leaflet/1.9.4/leaflet.css" />
+  <link rel="stylesheet" href="css/style.css" />
+  <!--[if lte IE 8]>
+    <link rel="stylesheet" href="https://cdn.bootcdn.net/ajax/libs/leaflet/1.9.4/leaflet.ie.css" />
+  <![endif]-->
+</head>
+<body>
+  <div id="app">
+    <!-- 地图 -->
+    <div id="map"></div>
+
+    <!-- 掷骰子动画 -->
+    <div class="dice-overlay" id="diceOverlay">
+      <div class="dice-animation" id="diceAnimation">🎲</div>
+      <div class="dice-text" id="diceText">正在为你挑选...</div>
+    </div>
+
+    <!-- 右上角浮动按钮组 -->
+    <div class="float-btns" id="floatBtns">
+      <button class="float-btn float-btn-random" id="btnRandom" title="随机选一家">🎲</button>
+      <button class="float-btn float-btn-locate" id="btnLocate" title="定位最近的餐厅">📍</button>
+    </div>
+
+    <!-- 随机/定位结果卡片 -->
+    <div class="result-card" id="resultCard">
+      <div class="result-card-inner" id="resultCardInner">
+        <button class="result-close" id="resultClose">✕</button>
+        <div class="result-icon" id="resultIcon">🎲</div>
+        <div class="result-name" id="resultName">—</div>
+        <div class="result-meta" id="resultMeta"></div>
+        <div class="result-addr" id="resultAddr"></div>
+        <button class="result-go" id="resultGo">去看看 →</button>
+      </div>
+    </div>
+
+    <!-- 底部切换栏（大众点评 / 小白推荐） -->
+    <div class="mode-switch" id="modeSwitch">
+      <div class="mode-switch-inner">
+        <button class="mode-btn active" data-tab="recommend" id="modeRecommend">🐣 小白推荐</button>
+        <button class="mode-btn" data-tab="dianping" id="modeDianping">🍽️ 大众点评</button>
+      </div>
+    </div>
+
+    <!-- 底部浮动栏 -->
+    <div class="bottom-bar" id="bottomBar">
+      <div class="bottom-bar-inner" id="bottomBarInner">
+        <span class="bar-icon">🌸</span>
+        <span class="bar-text">
+          <span class="bar-title">昆明漂亮饭</span>
+          <span class="bar-count" id="barCount">加载中...</span>
+        </span>
+        <button class="bar-btn" id="toggleListBtn">
+          <span>查看列表</span>
+          <svg width="12" height="12" viewBox="0 0 12 12"><path d="M2 4l4 4 4-4" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- 抽屉遮罩 -->
+    <div class="sheet-overlay" id="sheetOverlay"></div>
+
+    <!-- 底部抽屉 -->
+    <div class="bottom-sheet" id="bottomSheet">
+      <div class="sheet-header">
+        <div class="sheet-handle"></div>
+        <div class="sheet-title-row">
+          <span class="sheet-title" id="sheetTitle">餐厅列表</span>
+          <button class="sheet-close" id="sheetClose">
+            <svg width="20" height="20" viewBox="0 0 20 20"><path d="M5 5l10 10M15 5L5 15" stroke="currentColor" stroke-width="2" fill="none"/></svg>
+          </button>
+        </div>
+      </div>
+      <div class="sheet-body" id="sheetBody"></div>
+    </div>
+
+    <!-- 评论弹窗 -->
+    <div class="modal-overlay" id="commentModalOverlay">
+      <div class="modal" id="commentModal">
+        <div class="modal-header">
+          <h3>✏️ 写评论</h3>
+          <button class="modal-close" id="modalClose">
+            <svg width="18" height="18" viewBox="0 0 18 18"><path d="M4 4l10 10M14 4L4 14" stroke="currentColor" stroke-width="2" fill="none"/></svg>
+          </button>
+        </div>
+        <div class="modal-body">
+          <div class="form-group">
+            <label for="nicknameInput">你的昵称</label>
+            <div class="input-wrap">
+              <span class="input-icon">👤</span>
+              <input type="text" id="nicknameInput" placeholder="输入昵称（必填）" maxlength="12" autocomplete="off" />
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="commentInput">说点什么吧</label>
+            <textarea id="commentInput" placeholder="分享你的用餐体验..." rows="4" maxlength="500"></textarea>
+            <span class="char-count" id="charCount">0/500</span>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-cancel" id="cancelComment">取消</button>
+          <button class="btn btn-submit" id="submitComment">发布评论</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 推荐弹窗 -->
+    <div class="modal-overlay" id="recModalOverlay">
+      <div class="modal" id="recModal">
+        <div class="modal-header">
+          <h3>👍 推荐餐厅</h3>
+          <button class="modal-close" id="recCancel">
+            <svg width="18" height="18" viewBox="0 0 18 18"><path d="M4 4l10 10M14 4L4 14" stroke="currentColor" stroke-width="2" fill="none"/></svg>
+          </button>
+        </div>
+        <form id="recForm" onsubmit="return false;">
+          <div class="modal-body">
+            <div class="form-group">
+              <label for="recName">餐厅名称 *</label>
+              <div class="input-wrap">
+                <span class="input-icon">🍽️</span>
+                <input type="text" id="recName" placeholder="输入餐厅名称" maxlength="50" autocomplete="off" />
+              </div>
+            </div>
+            <div class="form-group">
+              <label for="recCategory">菜系分类</label>
+              <div class="input-wrap">
+                <span class="input-icon">📋</span>
+                <input type="text" id="recCategory" placeholder="如：云南菜、火锅、烧烤..." maxlength="20" autocomplete="off" />
+              </div>
+            </div>
+            <div class="form-group">
+              <label for="recPrice">人均价格（元）</label>
+              <div class="input-wrap">
+                <span class="input-icon">💰</span>
+                <input type="number" id="recPrice" placeholder="可选，如 68" min="0" max="9999" />
+              </div>
+            </div>
+            <div class="form-group">
+              <label for="recAddress">地址 *</label>
+              <div class="input-wrap">
+                <span class="input-icon">📍</span>
+                <input type="text" id="recAddress" placeholder="填写餐厅地址" maxlength="100" autocomplete="off" />
+              </div>
+            </div>
+            <div class="form-group">
+              <label for="recReason">推荐理由 *</label>
+              <textarea id="recReason" placeholder="为什么推荐这家？好吃的菜、环境、服务..." rows="3" maxlength="300"></textarea>
+            </div>
+            <div class="form-group">
+              <label for="recNickname">你的昵称 *</label>
+              <div class="input-wrap">
+                <span class="input-icon">👤</span>
+                <input type="text" id="recNickname" placeholder="输入你的昵称" maxlength="12" autocomplete="off" />
+              </div>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-cancel" id="recCancelBtn">取消</button>
+            <button type="button" class="btn btn-submit" id="recSubmit">提交推荐</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.bootcdn.net/ajax/libs/leaflet/1.9.4/leaflet.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

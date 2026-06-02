@@ -1,0 +1,58 @@
+[
+  {
+    "id": 1,
+    "restaurantId": "dp1",
+    "nickname": "美食猎人",
+    "content": "菌汤真的太鲜了！排队1小时也值得，野生菌拼盘必点！",
+    "time": "2026/5/28 19:32",
+    "avatar": "😋"
+  },
+  {
+    "id": 2,
+    "restaurantId": "dp1",
+    "nickname": "昆明土著",
+    "content": "每年菌季必来，汤底浓郁，服务也不错👍",
+    "time": "2026/5/30 12:15",
+    "avatar": "🍄"
+  },
+  {
+    "id": 3,
+    "restaurantId": "dp3",
+    "nickname": "探店小分队",
+    "content": "恰恰茄子绝了！价格也很亲民，适合朋友聚餐~",
+    "time": "2026/5/29 20:08",
+    "avatar": "😍"
+  },
+  {
+    "id": 4,
+    "restaurantId": "dp9",
+    "nickname": "过桥米线控",
+    "content": "百年老店就是不一样，汤头醇厚，米线爽滑。早上来一碗太舒服了。",
+    "time": "2026/5/31 08:45",
+    "avatar": "🍜"
+  },
+  {
+    "id": 5,
+    "restaurantId": "dp17",
+    "nickname": "精致生活家",
+    "content": "环境满分！翠湖边的风景太美了，松露烩饭回味无穷，约会圣地💕",
+    "time": "2026/5/30 21:00",
+    "avatar": "🤩"
+  },
+  {
+    "id": 6,
+    "restaurantId": "dp4",
+    "nickname": "普洱爱好者",
+    "content": "太小食堂的普洱小炒鸡yyds！每次去都要排队，但值得！",
+    "time": "2026/5/27 13:20",
+    "avatar": "🌶️"
+  },
+  {
+    "id": 1780334147677,
+    "restaurantId": "rec_1680000000004",
+    "nickname": "Bewhy",
+    "content": "咸蛋黄炒蟹，好吃，就是周末可能要排队，店里面座位有点挤，总体口味还行",
+    "time": "2026/6/2 01:15:47",
+    "avatar": "🍲"
+  }
+]

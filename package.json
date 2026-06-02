@@ -1,0 +1,18 @@
+{
+  "name": "kunming-beauty-food-map",
+  "version": "3.0.0",
+  "description": "🌸 昆明漂亮饭地图 — 大众点评排名 + 网友推荐 + 评论",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "start:prod": "NODE_ENV=production PORT=3000 node server.js",
+    "test": "node -c js/app.js && node -c js/data.js && node -c server.js"
+  },
+  "dependencies": {
+    "express": "^4.18.2"
+  },
+  "engines": {
+    "node": ">=16.0.0"
+  },
+  "private": true
+}

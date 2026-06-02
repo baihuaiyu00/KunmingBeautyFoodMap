@@ -106,6 +106,7 @@ function initDom() {
   dom.sheetTitle = $id('sheetTitle');
   dom.sheetBody = $id('sheetBody');
   dom.sheetClose = $id('sheetClose');
+  dom.sheetBack = $id('sheetBack');
 
   dom.modalOverlay = $id('commentModalOverlay');
   dom.nicknameInput = $id('nicknameInput');
@@ -257,22 +258,23 @@ function closeSheet() {
   removeClass(dom.sheetOverlay, 'visible');
   removeClass(dom.bar, 'hidden');
   removeClass(dom.toggleBtn, 'open');
-  // 重置标记高亮 + 反向平滑上移还原视口 + 适配全景
+  // 重置标记高亮 + 反向平滑上移还原视口（保持当前缩放级别）
   renderMarkers();
   if (state.markers.length) {
     var offset = state.map.getSize().y * 0.25;
     state.map.panBy([0, -offset], { animate: true, duration: 0.3 });
-    setTimeout(function() { fitMarkers(); }, 350);
   }
 }
 
 function renderSheet() {
   dom.sheetBody.scrollTop = 0;
   if (state.sheetMode === 'list') {
+    dom.sheetBack.style.display = 'none';
     dom.sheetTitle.textContent = state.currentTab === 'dianping' ? '大众点评排名' : '小白推荐';
     if (state.currentTab === 'dianping') { renderDianpingList(); }
     else { renderRecommendList(); }
   } else if (state.sheetMode === 'detail') {
+    dom.sheetBack.style.display = '';
     var p = findPlaceInLists(state.activeId);
     if (p) { dom.sheetTitle.textContent = p.name; renderDetail(p); }
   }
@@ -523,7 +525,7 @@ function renderDetail(p) {
     html += '</div>';
   } else {
     html += '<div class="detail-header">';
-    html += '<div class="detail-name">' + p.name + ' <span class="rank-badge" style="background:#6B5BFF;">👍 网友推荐</span></div>';
+    html += '<div class="detail-name">' + p.name + ' <span class="rank-badge" style="background:#5A4AE8;">👍 网友推荐</span></div>';
     html += '<div class="detail-info-row">';
     html += '<span class="detail-info-item">📋 <span class="val">' + (p.category || '其他') + '</span></span>';
     html += '<span class="detail-info-item">👤 <span class="val">' + p.recommender + '</span></span>';
@@ -729,11 +731,11 @@ function pickRandomRestaurant() {
   if (!places.length) { showToast('当前没有可选的餐厅'); return; }
 
   // 掷骰子动画（~1秒动漫风格）
-  var diceFaces = ['🎲', '🎲', '⚀', '⚁', '⚂', '⚃', '⚄', '⚅', '🎲'];
+  var diceFaces = ['🍜', '🍖', '🥟', '🌮', '🍣', '🍕', '🥗', '🍝', '🍛', '🥩', '🍗', '🥘', '🧋', '🍰'];
   var frame = 0;
   addClass(dom.diceOverlay, 'show');
   removeClass(dom.diceOverlay, 'done');
-  dom.diceAnimation.textContent = '🎲';
+  dom.diceAnimation.textContent = '🍜';
   dom.diceText.textContent = '正在为你挑选...';
 
   var interval = setInterval(function() {
@@ -744,7 +746,7 @@ function pickRandomRestaurant() {
   setTimeout(function() {
     clearInterval(interval);
     var pick = places[Math.floor(Math.random() * places.length)];
-    dom.diceAnimation.textContent = '🎲';
+    dom.diceAnimation.textContent = '✨';
     addClass(dom.diceOverlay, 'done');
     dom.diceText.textContent = '✨ 选到啦！';
 
@@ -752,6 +754,10 @@ function pickRandomRestaurant() {
       removeClass(dom.diceOverlay, 'show');
       removeClass(dom.diceOverlay, 'done');
       showResultCard('🎲', '随机推荐', pick);
+      // 地图定位到该餐厅
+      if (pick.lat && pick.lng) {
+        state.map.setView([pick.lat, pick.lng], 14, { animate: true });
+      }
     }, 600);
   }, 1000);
 }
@@ -836,6 +842,7 @@ function bindEvents() {
   };
   dom.sheetOverlay.onclick = function() { hideResultCard(); closeSheet(); };
   dom.sheetClose.onclick = function() { hideResultCard(); closeSheet(); };
+  dom.sheetBack.onclick = function() { openSheet('list'); };
 
   // 评论弹窗
   dom.modalClose.onclick = closeCommentModal;
